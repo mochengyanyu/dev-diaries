@@ -84,6 +84,10 @@ public class InflightWindow {
      * @param message
      */
     private void sendMessage(InflightMessage message){
+        //还在等待队列中排队的消息不允许发送,等窗口补位时(finish -> startSendInflightMessage)才会真正发送
+        if (message.isInQueue()){
+            return;
+        }
         ChannelFuture channelFuture = this.sender.sender(message.getRequestBody());
         channelFuture.addListener((future) -> {
             if (future.isSuccess()){
