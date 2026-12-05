@@ -91,9 +91,14 @@ public class InflightWindow {
                 message.cast(MessageStatus.MESSAGE_NO_ACK.getCode(),MessageStatus.MESSAGE_IN_FLIGHRING.getCode());
             } else {
                 //发送失败后进行重试,只重试一次,这里是人为的重试次数
-                log.warn("消息发送失败, requestId={}");
-                return;
-                //这里也要进行一些清理工作
+                Throwable cause = future.cause();
+                if (cause == null) {
+                    // future 被取消等场景下 cause 可能为空，兜底
+                    cause = new Exception("消息发送失败");
+                }
+                log.warn("消息发送失败, requestId={}", message.getRequestId(), cause);
+                //这里就不进行重试了
+                complete(message,null,cause);
             }
         });
     }
