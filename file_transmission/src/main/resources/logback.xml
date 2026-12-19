@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Netty 内部日志噪声较大，压到 WARN -->
+    <logger name="io.netty" level="WARN"/>
+
+    <!-- 业务日志：需要排查问题时改成 DEBUG（-Dlogback.configurationFile=...） -->
+    <logger name="com.nettyfile" level="INFO"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>
